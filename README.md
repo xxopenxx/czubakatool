@@ -1,8 +1,8 @@
-# Cutroom
+# CzubakaTool
 
-[Otwórz Cutroom na GitHub Pages](https://xxopenxx.github.io/cutroom-video/). Edytor oraz konwertery wideo, audio, obrazów, dokumentów, e-booków i czcionek działają w przeglądarce. Na tej samej stronie są też narzędzia PDF, ZIP/GZIP oraz nagrywanie ekranu, kamery i mikrofonu.
+[Otwórz CzubakaTool na GitHub Pages](https://xxopenxx.github.io/czubakatool/). Edytor oraz konwertery wideo, audio, obrazów, dokumentów, e-booków i czcionek działają w przeglądarce. Na tej samej stronie są też narzędzia PDF, ZIP/GZIP oraz nagrywanie ekranu, kamery i mikrofonu.
 
-W edytorze można przycinać, kadrować, obracać, odbijać i zmieniać rozmiar obrazu, dostosować prędkość i głośność oraz zapisać klatkę PNG. Obsługiwane formaty eksportu to MP4, WebM, MOV, GIF, MP3, WAV, M4A, FLAC i OGG.
+W edytorze można przycinać, kadrować, obracać, odbijać i zmieniać rozmiar obrazu, dostosować prędkość i głośność oraz zapisać klatkę PNG. Obsługiwane formaty eksportu to MP4, WebM, MOV, GIF, MP3, WAV, M4A, FLAC i OGG. Osobne narzędzie łączy klipy wideo, skleja nagrania audio i podmienia ścieżkę dźwiękową filmu.
 
 ## Uruchomienie
 
@@ -22,15 +22,15 @@ $env:CUTROOM_ALLOWED_ORIGINS = 'https://xxopenxx.github.io'
 node server.mjs
 ```
 
-W zakładce YouTube kliknij „Połącz z lokalnym Cutroom” i zezwól przeglądarce na połączenie, jeśli o to poprosi. Możesz też otworzyć pełny interfejs bezpośrednio pod adresem lokalnego serwera.
+W zakładce YouTube kliknij „Połącz z lokalnym CzubakaTool” i zezwól przeglądarce na połączenie, jeśli o to poprosi. Możesz też otworzyć pełny interfejs bezpośrednio pod adresem lokalnego serwera.
 
 ## Hosting
 
-GitHub Pages publikuje katalog `public/` z workflow `Publish Cutroom`. Edytor lokalnych plików działa w tej wersji samodzielnie. Do obsługi YouTube uruchom kontener z repozytorium na hoście z działającym dostępem do YouTube. Kontener może serwować cały Cutroom pod jednym adresem.
+GitHub Pages publikuje katalog `public/` z workflow `Publish CzubakaTool`. Edytor lokalnych plików działa w tej wersji samodzielnie. Do obsługi YouTube uruchom kontener z repozytorium na hoście z działającym dostępem do YouTube. Kontener może serwować cały CzubakaTool pod jednym adresem.
 
 ```sh
-docker build -t cutroom .
-docker run --rm -p 127.0.0.1:3000:3000 cutroom
+docker build -t czubakatool .
+docker run --rm -p 127.0.0.1:3000:3000 czubakatool
 ```
 
 Gdy GitHub Pages i API mają osobne adresy, dodaj zmienną GitHub Actions `CUTROOM_API_URL`, np. `https://api.example.com/api/`. Ustaw na serwerze `CUTROOM_ALLOWED_ORIGINS=https://xxopenxx.github.io` i ponownie uruchom workflow Pages. Przetestuj pobieranie filmu z adresu IP hosta. Dostęp do samej strony YouTube nie sprawdza dostępu do strumienia multimediów.

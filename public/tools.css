@@ -7,4 +7,9 @@
 .utility-options > label:not(.check-option) { flex: 1 1 120px; }
 .utility-options > .check-option { display: flex; align-items: center; gap: 5px; min-height: 44px; }
 .record-preview { display: block; width: 100%; max-height: 340px; margin-top: 16px; background: #171726; border-radius: 9px; }
+.compose-files { padding: 0; list-style-position: inside; margin: 0; }
+.compose-files li { padding: 7px 0; border-top: 1px solid var(--line); font-size: .89rem; }
+.compose-files li div { display: flex; flex-wrap: wrap; gap: 2px; }
+.compose-files strong { overflow-wrap: anywhere; }
+.compose-files button:disabled { cursor: default; }
 @media (max-width: 430px) { .utility-options button { flex: 1 0 100%; } }

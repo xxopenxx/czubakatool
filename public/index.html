@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f5">
-  <meta name="description" content="Edytuj wideo i audio, konwertuj pliki i pracuj z PDF w Cutroom.">
-  <title>Cutroom — Edytor wideo i konwertery online</title>
+  <meta name="description" content="Edytuj wideo i audio, konwertuj pliki i pracuj z PDF w CzubakaTool.">
+  <title>CzubakaTool — Edytor wideo i konwertery online</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
@@ -24,8 +24,8 @@
   </svg>
   <header class="topbar">
     <div class="page-width topbar-inner">
-      <a class="wordmark" href="./" aria-label="Cutroom, strona główna">
-        <span class="brand-icon"><svg class="icon"><use href="#scissors"/></svg></span> Cutroom<span class="wordmark-dot">.</span>
+      <a class="wordmark" href="./" aria-label="CzubakaTool, strona główna">
+        <img src="./favicon.svg" class="brand-icon" alt=""> CzubakaTool
       </a>
       <a class="help-link" href="#narzedzia">Wszystkie narzędzia <svg class="icon"><use href="#arrow"/></svg></a>
     </div>
@@ -137,7 +137,8 @@
         </form>
         <div id="youtube-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
         <div class="job-actions" id="youtube-local" hidden>
-          <button type="button" class="secondary" id="connect-local-api">Połącz z lokalnym Cutroom</button>
+          <button type="button" class="secondary" id="connect-local-api">Połącz z lokalnym CzubakaTool</button>
+          <a class="secondary" href="http://127.0.0.1:3000/" target="_blank" rel="noopener">Otwórz CzubakaTool lokalnie</a>
         </div>
         <div class="job-actions" id="youtube-job" hidden><progress aria-label="Pobieranie filmu"></progress><button type="button" class="text-button" id="cancel-youtube">Anuluj</button></div>
         <div class="job-actions" id="youtube-result" hidden>
@@ -151,8 +152,9 @@
     <div class="workspace-note"><svg class="icon"><use href="#lock"/></svg><span>Przycinanie odbywa się w przeglądarce. Twój plik zostaje na urządzeniu.</span></div>
 
     <section id="narzedzia" class="help tools-list" aria-labelledby="tools-title">
-      <h2 id="tools-title">Narzędzia Cutroom</h2>
+      <h2 id="tools-title">Narzędzia CzubakaTool</h2>
       <a href="./convert.html"><strong>Konwertery</strong><span>Wideo, audio i obrazy</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="./compose.html"><strong>Łączenie plików</strong><span>Łączenie klipów i zmiana ścieżki audio</span><svg class="icon"><use href="#arrow"/></svg></a>
       <a href="./record.html"><strong>Nagrywanie</strong><span>Ekran, kamera i mikrofon</span><svg class="icon"><use href="#arrow"/></svg></a>
       <a href="./pdf.html"><strong>Narzędzia PDF</strong><span>Łączenie, podział, obrót i konwersja PDF</span><svg class="icon"><use href="#arrow"/></svg></a>
       <a href="./files.html"><strong>Archiwa</strong><span>Pakowanie i rozpakowywanie plików</span><svg class="icon"><use href="#arrow"/></svg></a>

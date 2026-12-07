@@ -401,7 +401,7 @@ function attachmentName(response, format, id) {
 }
 
 function showMissingBackend() {
-  feedback('youtube', 'Uruchom serwer Cutroom na tym komputerze i połącz go z edytorem.');
+  feedback('youtube', 'Uruchom serwer CzubakaTool na tym komputerze i połącz go z edytorem.');
   byId('youtube-local').hidden = false;
 }
 
@@ -410,13 +410,15 @@ byId('connect-local-api').addEventListener('click', async (event) => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    const response = await fetch(new URL('health', localApi), { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    const response = await fetch(new URL('health', localApi), {
+      cache: 'no-store', signal: AbortSignal.timeout(45000), targetAddressSpace: 'loopback',
+    });
     if (!response.ok || !(await response.json())?.ok) throw new Error('Local API is unavailable.');
     youtubeEndpoint = new URL('youtube', localApi);
     byId('youtube-local').hidden = true;
-    feedback('youtube', 'Połączono z lokalnym Cutroom. Możesz wkleić link do filmu.');
+    feedback('youtube', 'Połączono z lokalnym CzubakaTool. Możesz wkleić link do filmu.');
   } catch {
-    feedback('youtube', 'Brak połączenia. Sprawdź, czy lokalny Cutroom działa na porcie 3000 i czy przeglądarka zezwala na połączenie.', true);
+    feedback('youtube', 'Brak połączenia. Sprawdź, czy lokalny CzubakaTool działa na porcie 3000 i czy przeglądarka zezwala na połączenie.', true);
   } finally {
     button.disabled = false;
   }
@@ -442,6 +444,7 @@ youtubeForm.addEventListener('submit', async (event) => {
   try {
     const response = await fetch(youtubeEndpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: youtubeController.signal,
+      ...(youtubeEndpoint.origin === localApi.origin && staticOnly ? { targetAddressSpace: 'loopback' } : {}),
       body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=' + id, format, quality: youtubeQuality.value }),
     });
     if (!response.ok || !/^(audio|video)\//i.test(response.headers.get('content-type') || '')) {

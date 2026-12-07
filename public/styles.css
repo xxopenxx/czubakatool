@@ -44,7 +44,6 @@ button:disabled { cursor: wait; opacity: .6; }
 .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .wordmark { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; letter-spacing: -.035em; font-weight: 700; font-size: 23px; }
 .brand-icon { display: grid; place-items: center; color: white; background: var(--accent); border-radius: 10px; width: 36px; height: 36px; margin-right: 9px; }
-.wordmark-dot { color: var(--accent); }
 .help-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 600; }
 .help-link:hover { color: var(--accent-dark); }
 .help-link .icon { width: 15px; transform: rotate(90deg); }

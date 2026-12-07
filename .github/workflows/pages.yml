@@ -1,4 +1,4 @@
-name: Publish Cutroom
+name: Publish CzubakaTool
 on:
   push:
     branches: [main]

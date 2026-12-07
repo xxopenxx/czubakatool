@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Łączenie plików — CzubakaTool</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./tools.css">
+  <script type="module" src="./compose.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="page-width topbar-inner">
+    <a class="wordmark" href="./"><img src="./favicon.svg" class="brand-icon" alt=""> CzubakaTool</a>
+    <a class="help-link" href="./#narzedzia">Wszystkie narzędzia</a>
+  </div></header>
+  <main class="page-width">
+    <div class="intro"><h1>Łączenie plików</h1><p>Połącz klipy, sklej pliki audio albo dodaj inną ścieżkę dźwiękową do filmu.</p></div>
+    <section class="workspace standalone">
+      <form class="utility-form" id="compose-form">
+        <label>Operacja<select id="compose-mode"><option value="join-video">Połącz wideo</option><option value="join-audio">Połącz audio</option><option value="add-audio">Dodaj dźwięk do wideo</option></select></label>
+        <p id="compose-note"></p>
+        <label id="compose-input-label">Dodaj pliki<input type="file" id="compose-input" multiple></label>
+        <div class="utility-form" id="compose-pair" hidden>
+          <label>Film<input type="file" id="compose-video" accept="video/*,.mkv,.avi,.wmv,.mpeg"></label>
+          <label>Nowy dźwięk<input type="file" id="compose-audio" accept="audio/*,.m4a,.aac,.flac,.ogg,.opus"></label>
+        </div>
+        <ol class="compose-files" id="compose-files" aria-label="Kolejność łączenia" hidden></ol>
+        <div class="utility-options"><button type="submit" class="primary" id="compose-start">Połącz pliki</button></div>
+      </form>
+      <div class="feedback" id="tool-feedback" role="status" hidden></div>
+      <div class="job-actions" id="tool-job" hidden><progress id="tool-progress" max="1" aria-label="Postęp"></progress><button type="button" class="text-button" id="tool-cancel">Anuluj</button></div>
+      <div class="job-actions" id="tool-result" hidden><a class="secondary" id="tool-save">Pobierz plik</a></div>
+    </section>
+  </main>
+</body>
+</html>
