@@ -8,7 +8,7 @@
   <title>CzubakaTool — Edytor wideo i konwertery online</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=2"></script>
 </head>
 <body>
   <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -128,7 +128,7 @@
         <p>Wklej link do filmu lub Shortsa.</p>
         <form id="youtube-form">
           <label for="youtube-url">Link do filmu</label>
-          <div class="url-field"><svg class="icon"><use href="#link"/></svg><input id="youtube-url" type="url" required maxlength="500" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false"></div>
+          <div class="url-field"><svg class="icon"><use href="#link"/></svg><input id="youtube-url" type="text" inputmode="url" required maxlength="500" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false"></div>
           <div class="youtube-options">
             <label>Format<select id="youtube-format"><option value="mp4">MP4 · wideo</option><option value="mp3">MP3 · audio</option></select></label>
             <label id="quality-field">Maks. jakość<select id="youtube-quality"><option value="1080">1080p</option><option value="720" selected>720p</option><option value="480">480p</option></select></label>
@@ -136,9 +136,9 @@
           </div>
         </form>
         <div id="youtube-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-        <div class="job-actions" id="youtube-job" hidden><progress aria-label="Pobieranie filmu"></progress><button type="button" class="text-button" id="cancel-youtube">Anuluj</button></div>
+        <div class="job-actions" id="youtube-job" hidden><progress id="youtube-progress" max="1" aria-label="Pobieranie filmu"></progress><button type="button" class="text-button" id="cancel-youtube">Anuluj</button></div>
         <div class="job-actions" id="youtube-result" hidden>
-          <a class="secondary" id="youtube-save"><svg class="icon"><use href="#download"/></svg> Pobierz ponownie</a>
+          <a class="secondary" id="youtube-save"><svg class="icon"><use href="#download"/></svg> Pobierz plik</a>
           <button type="button" class="secondary" id="youtube-edit"><svg class="icon"><use href="#scissors"/></svg> Otwórz w edytorze</button>
         </div>
         <small class="youtube-permission">Pobieraj materiały, do których masz uprawnienia.</small>

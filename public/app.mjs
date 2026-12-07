@@ -374,15 +374,18 @@ youtubeFormat.addEventListener('change', () => {
 
 function youtubeId(value) {
   try {
-    const url = new URL(value);
+    if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
+    const address = /^(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i.test(value) ? 'https://' + value : value;
+    const url = new URL(address);
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port) return null;
     const parts = url.pathname.split('/').filter(Boolean);
     let id;
     if (url.hostname === 'youtu.be' && parts.length === 1) id = parts[0];
     if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(url.hostname)) {
-      if (url.pathname === '/watch') id = url.searchParams.get('v');
-      if (parts.length === 2 && ['shorts', 'live', 'embed'].includes(parts[0])) id = parts[1];
+      if (parts.length === 1 && parts[0] === 'watch') id = url.searchParams.get('v');
+      if (parts.length === 2 && ['shorts', 'live', 'embed', 'v'].includes(parts[0])) id = parts[1];
     }
+    if (['youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(url.hostname) && parts.length === 2 && parts[0] === 'embed') id = parts[1];
     return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? id : null;
   } catch {
     return null;
@@ -402,6 +405,69 @@ function attachmentName(response, format, id) {
 const unavailable = 'Publiczne pobieranie z YouTube jest chwilowo niedostępne.';
 if (!youtubeEndpoint) feedback('youtube', unavailable);
 
+function waitForRetry(seconds, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    function cancel() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve();
+    }, seconds * 1000);
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+}
+
+async function requestYoutube(payload, signal) {
+  const body = JSON.stringify(payload);
+  let waitBudget = 75;
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(youtubeEndpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal, body,
+    });
+    if (response.ok && /^(audio|video)\//i.test(response.headers.get('content-type') || '')) return response;
+    const seconds = Number(response.headers.get('retry-after'));
+    const problem = await response.json().catch(() => null);
+    const retry = (response.status === 503 || response.status === 429) &&
+      Number.isInteger(seconds) && seconds > 0 && seconds <= waitBudget && attempt < 3;
+    if (!retry) throw new Error(problem?.error || unavailable);
+    waitBudget -= seconds;
+    feedback('youtube', 'Serwer jest zajęty. Wznowię próbę za ' + seconds + ' s…');
+    await waitForRetry(seconds, signal);
+    feedback('youtube', 'Przygotowywanie pliku z YouTube…');
+  }
+}
+
+async function readYoutubeFile(response) {
+  const length = Number(response.headers.get('content-length'));
+  if (!response.body || !Number.isSafeInteger(length) || length <= 0) return response.blob();
+  const progress = byId('youtube-progress');
+  const reader = response.body.getReader();
+  const chunks = [];
+  let bytes = 0;
+  let displayed = -1;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      bytes += value.byteLength;
+      const percent = Math.min(100, Math.floor(bytes * 100 / length));
+      progress.value = percent / 100;
+      if (percent >= displayed + 5 || percent === 100) {
+        feedback('youtube', 'Pobieranie pliku… ' + percent + '%');
+        displayed = percent;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (bytes !== length) throw new Error('Pobieranie zostało przerwane. Spróbuj ponownie.');
+  return new Blob(chunks, { type: response.headers.get('content-type') });
+}
+
 youtubeForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (youtubeController) return;
@@ -417,18 +483,13 @@ youtubeForm.addEventListener('submit', async (event) => {
   youtubeDownload.disabled = true;
   clearResult('youtube');
   downloadedFile = null;
+  byId('youtube-progress').removeAttribute('value');
   byId('youtube-job').hidden = false;
   feedback('youtube', 'Przygotowywanie pliku z YouTube…');
   try {
-    const response = await fetch(youtubeEndpoint, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: youtubeController.signal,
-      body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=' + id, format, quality: youtubeQuality.value }),
-    });
-    if (!response.ok || !/^(audio|video)\//i.test(response.headers.get('content-type') || '')) {
-      const error = await response.json().catch(() => null);
-      throw new Error(error?.error || 'Serwer pobierania jest niedostępny. Spróbuj ponownie za chwilę.');
-    }
-    const blob = await response.blob();
+    const response = await requestYoutube({ url: 'https://www.youtube.com/watch?v=' + id, format, quality: youtubeQuality.value }, youtubeController.signal);
+    feedback('youtube', 'Pobieranie pliku…');
+    const blob = await readYoutubeFile(response);
     if (!blob.size) throw new Error('YouTube zwrócił pusty plik. Spróbuj ponownie.');
     const name = attachmentName(response, format, id);
     downloadedFile = new File([blob], name, { type: blob.type });
