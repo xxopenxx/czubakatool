@@ -26,6 +26,10 @@ docker run --rm -p 127.0.0.1:3000:3000 czubakatool
 
 Gdy GitHub Pages i API mają osobne adresy, dodaj zmienną GitHub Actions `CUTROOM_API_URL`, np. `https://api.example.com/api/`. Ustaw na serwerze `CUTROOM_ALLOWED_ORIGINS=https://xxopenxx.github.io` i ponownie uruchom workflow Pages. Przetestuj pobieranie filmu z adresu IP hosta. Dostęp do samej strony YouTube nie sprawdza dostępu do strumienia multimediów.
 
+### VideoDL
+
+Aby użyć VideoDL, dodaj `VIDEODL_API_KEY` jako sekret w środowisku serwera. W ustawieniach VideoDL wybierz przechowywanie plików u dostawcy z linkiem w domenie `api.videodl.app`. Wtedy istniejący formularz korzysta z VideoDL przez serwer. Przed udostępnieniem sprawdź rzeczywiste pobranie MP4 i MP3 z materiału dłuższego niż 20 minut oraz limity swojego planu.
+
 ## Komponenty zewnętrzne
 
 - [Instrument Sans 5.3.1](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/5.3.1), licencja SIL OFL w `public/font-license.txt`.

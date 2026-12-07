@@ -2,9 +2,11 @@ import { createServer } from 'node:http';
 import { open, realpath } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { Transform } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createReadStream } from 'node:fs';
 import { parseYoutubeRequest, withYoutubeDownload, YoutubeError } from './lib/youtube.mjs';
+import { VideoDLError } from './lib/videodl.mjs';
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const BODY_LIMIT = 8192;
@@ -99,7 +101,18 @@ async function youtube(req, res) {
   res.once('close', cancel);
   try {
     const body = parseYoutubeRequest(await readJson(req));
-    await withYoutubeDownload(body, controller.signal, async ({ path, size, name, format }) => {
+    await withYoutubeDownload(body, controller.signal, async ({ path, stream, size, name, format }) => {
+      let delivered = 0;
+      const verifySize = new Transform({
+        transform(chunk, encoding, done) {
+          delivered += chunk.length;
+          if (delivered > size) return done(new Error('Download exceeds its declared size.'));
+          done(null, chunk);
+        },
+        flush(done) {
+          done(delivered === size ? undefined : new Error('Download ended before its declared size.'));
+        },
+      });
       res.writeHead(200, {
         'Content-Type': MIME.get('.' + format),
         'Content-Length': size,
@@ -108,7 +121,7 @@ async function youtube(req, res) {
       });
       const deadline = setTimeout(() => res.destroy(), DELIVERY_TIMEOUT);
       try {
-        await pipeline(createReadStream(path), res, { signal: controller.signal });
+        await pipeline(stream || createReadStream(path), verifySize, res, { signal: controller.signal });
       } finally {
         clearTimeout(deadline);
       }
@@ -205,7 +218,7 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000, co
     if (res.destroyed) return;
     if (res.headersSent) return res.destroy();
     if (!req.complete) res.setHeader('Connection', 'close');
-    if (error instanceof YoutubeError) {
+    if (error instanceof YoutubeError || error instanceof VideoDLError) {
       if (error.retryAfter !== undefined) res.setHeader('Retry-After', error.retryAfter);
       return json(res, error.status, { error: error.message });
     }
