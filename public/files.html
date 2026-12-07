@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="description" content="Twórz i rozpakowuj pliki ZIP i GZIP lokalnie w przeglądarce.">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Cutroom — Narzędzia plików</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./files.css">
+  <script type="module" src="./files.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-inner">
+      <a class="wordmark" href="./" aria-label="Cutroom, strona główna">
+        <img class="files-logo" src="./favicon.svg" width="36" height="36" alt="">
+        Cutroom<span class="wordmark-dot">.</span>
+      </a>
+      <a class="files-back" href="./">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+        Edytor wideo
+      </a>
+    </div>
+  </header>
+
+  <main class="page-width files-page">
+    <div class="intro files-intro">
+      <h1>Narzędzia <span>plików.</span></h1>
+      <p>Twórz archiwa ZIP i pliki GZIP lub rozpakuj je w przeglądarce.</p>
+    </div>
+
+    <section class="workspace files-workspace" aria-label="Kompresja i rozpakowywanie">
+      <fieldset class="files-modes" id="file-modes">
+        <legend class="sr-only">Wybierz operację</legend>
+        <label><input type="radio" name="mode" value="zip" checked><span>Utwórz ZIP</span></label>
+        <label><input type="radio" name="mode" value="unzip"><span>Rozpakuj ZIP</span></label>
+        <label><input type="radio" name="mode" value="gzip"><span>Utwórz GZIP</span></label>
+        <label><input type="radio" name="mode" value="gunzip"><span>Rozpakuj GZIP</span></label>
+      </fieldset>
+
+      <div class="drop-zone files-drop" id="files-drop">
+        <div class="files-drop-title">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></svg>
+          <h2 id="files-heading">Dodaj pliki do ZIP</h2>
+        </div>
+        <p id="files-hint">Wybierz pliki lub przeciągnij je tutaj.</p>
+        <input id="files-input" type="file" multiple hidden>
+        <button class="secondary" id="files-pick" type="button">Wybierz pliki</button>
+        <small>Do 64 MiB na operację</small>
+      </div>
+
+      <div class="files-selection" id="files-selection" hidden>
+        <ul class="files-list" id="files-selected" aria-label="Wybrane pliki"></ul>
+        <div class="files-actions">
+          <button class="primary" id="files-run" type="button">Utwórz ZIP</button>
+          <button class="text-button" id="files-clear" type="button">Wyczyść</button>
+        </div>
+      </div>
+
+      <p class="feedback" id="files-status" role="status" aria-atomic="true" hidden></p>
+      <section class="files-results" id="files-results" aria-labelledby="files-results-heading" hidden>
+        <h2 id="files-results-heading">Pliki do pobrania</h2>
+        <ul class="files-list" id="files-downloads"></ul>
+      </section>
+      <noscript><p class="feedback" data-error>Włącz JavaScript, aby użyć narzędzi plików.</p></noscript>
+    </section>
+
+    <p class="workspace-note">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+      Pliki pozostają na Twoim urządzeniu.
+    </p>
+    <details class="files-limits">
+      <summary>Formaty i limity</summary>
+      <p>ZIP mieści do 200 wpisów. Rozpakowywanie obsługuje pliki zapisane bez kompresji lub metodą Deflate. Foldery są pomijane, a pliki pobierasz pojedynczo. Archiwa z hasłem są odrzucane.</p>
+      <p>GZIP kompresuje jeden plik. Rozpakowanie .tar.gz zwraca plik .tar. Limit rozpakowanych danych to 128 MiB.</p>
+    </details>
+  </main>
+</body>
+</html>

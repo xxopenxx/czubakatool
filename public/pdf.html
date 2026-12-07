@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="description" content="Łącz, dziel i obracaj PDF-y oraz konwertuj obrazy bez wysyłania plików.">
+  <title>Cutroom — Narzędzia PDF</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./pdf.css">
+  <script type="module" src="./pdf.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-inner">
+      <a class="wordmark" href="./" aria-label="Cutroom, strona główna"><img class="pdf-logo" src="./favicon.svg" alt="" width="36" height="36">Cutroom<span class="wordmark-dot">.</span></a>
+      <a class="help-link" href="./">Wróć do strony głównej</a>
+    </div>
+  </header>
+  <main class="page-width pdf-main">
+    <div class="pdf-intro">
+      <h1>Narzędzia PDF</h1>
+      <p>Łącz i edytuj PDF-y lub konwertuj obrazy. Pliki pozostają w Twojej przeglądarce.</p>
+    </div>
+    <noscript><p class="feedback" data-error>Włącz JavaScript, aby skorzystać z narzędzi PDF.</p></noscript>
+    <div class="workspace pdf-workspace">
+      <nav class="pdf-tools" aria-label="Narzędzia PDF">
+        <button type="button" data-tool="merge" aria-pressed="true">Połącz PDF</button>
+        <button type="button" data-tool="split" aria-pressed="false">Podziel PDF</button>
+        <button type="button" data-tool="rotate" aria-pressed="false">Obróć PDF</button>
+        <button type="button" data-tool="number" aria-pressed="false">Numeruj strony</button>
+        <button type="button" data-tool="to-pdf" aria-pressed="false">Obrazy na PDF</button>
+        <button type="button" data-tool="to-images" aria-pressed="false">PDF na obrazy</button>
+      </nav>
+      <form class="pdf-form" aria-labelledby="pdf-tool-title" novalidate>
+        <h2 id="pdf-tool-title">Połącz pliki PDF</h2>
+        <p class="pdf-description" id="pdf-description">Dodaj co najmniej dwa pliki i ustaw ich kolejność.</p>
+        <fieldset id="pdf-fields">
+          <div class="drop-zone pdf-drop" id="pdf-drop">
+            <input id="pdf-input" type="file" accept=".pdf,application/pdf" multiple hidden>
+            <button class="secondary" id="pdf-pick" type="button">Wybierz pliki PDF</button>
+            <small>Możesz też przeciągnąć pliki tutaj.</small>
+          </div>
+          <ol id="pdf-files" class="pdf-files" aria-label="Kolejność plików" hidden></ol>
+          <div class="pdf-options" id="pdf-options" hidden>
+            <div class="pdf-range-field" id="pdf-range-field" hidden>
+              <label for="pdf-range">Strony</label>
+              <input id="pdf-range" type="text" maxlength="1500" placeholder="np. 1–3, 5, 8–10" aria-describedby="pdf-range-help">
+              <small id="pdf-range-help"></small>
+            </div>
+            <div id="pdf-angle-field" hidden><label for="pdf-angle">Obrót</label>
+              <select id="pdf-angle"><option value="90">90° w prawo</option><option value="-90">90° w lewo</option><option value="180">180°</option></select>
+            </div>
+            <div id="pdf-format-field" hidden><label for="pdf-format">Format obrazów</label>
+              <select id="pdf-format"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+            </div>
+            <label class="pdf-check" id="pdf-split-field" hidden><input id="pdf-separate" type="checkbox"> Zapisz każdy zakres jako osobny PDF w ZIP-ie</label>
+          </div>
+          <button class="primary" id="pdf-submit" type="submit">Połącz PDF</button>
+        </fieldset>
+        <p class="feedback" id="pdf-feedback" role="status" hidden></p>
+        <div class="pdf-result" id="pdf-result" hidden><a class="primary" id="pdf-download">Pobierz plik</a><span id="pdf-result-name"></span></div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

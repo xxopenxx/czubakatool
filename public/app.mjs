@@ -1,4 +1,5 @@
 import { trimVideo } from './trim.mjs';
+import { loopSelected, paintEffects, readEffects, resetEffects, snapshotFrame } from './editor-effects.mjs';
 
 const byId = (id) => document.getElementById(id);
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -23,8 +24,9 @@ const youtubeFormat = byId('youtube-format');
 const youtubeQuality = byId('youtube-quality');
 const youtubeDownload = byId('youtube-download');
 const api = new URL(document.querySelector('meta[name=cutroom-api]')?.content || './api/', location.href);
-const youtubeEndpoint = new URL('youtube', api);
 const staticOnly = location.hostname.endsWith('.github.io') && api.origin === location.origin;
+const localApi = new URL('http://127.0.0.1:3000/api/');
+let youtubeEndpoint = staticOnly ? null : new URL('youtube', api);
 const media = { file: null, url: '', duration: 0, start: 0, end: 0, isAudio: false, ready: false };
 const results = {};
 let downloadedFile;
@@ -108,9 +110,10 @@ function syncRange() {
 
 function setAudioPreview(isAudio) {
   media.isAudio = isAudio;
-  video.hidden = isAudio;
+  byId('video-stage').hidden = isAudio;
   byId('audio-preview').hidden = !isAudio;
-  trimFormat.options[0].disabled = isAudio;
+  byId('video-exports').disabled = isAudio;
+  byId('video-settings').hidden = isAudio;
   if (isAudio) trimFormat.value = 'mp3';
 }
 
@@ -185,6 +188,7 @@ function openFile(file) {
   filmstripController?.abort();
   clearResult('trim');
   video.pause();
+  resetEffects();
   if (media.url) URL.revokeObjectURL(media.url);
   const isAudio = file.type.startsWith('audio/') || /\.(mp3|m4a|aac|flac|wav|ogg|opus)$/i.test(file.name);
   Object.assign(media, { file, url: URL.createObjectURL(file), ready: false, isAudio });
@@ -292,9 +296,13 @@ video.addEventListener('seeked', syncPlayback);
 let playbackFrame;
 function checkPlayback() {
   if (playingRange && video.currentTime >= media.end) {
-    video.pause();
-    video.currentTime = media.end;
+    if (loopSelected()) video.currentTime = media.start;
+    else {
+      video.pause();
+      video.currentTime = media.end;
+    }
   }
+  paintEffects();
   syncPlayback();
   if (!video.paused) playbackFrame = requestAnimationFrame(checkPlayback);
 }
@@ -302,6 +310,20 @@ video.addEventListener('play', () => {
   playbackFrame = requestAnimationFrame(checkPlayback);
 });
 video.addEventListener('pause', () => cancelAnimationFrame(playbackFrame));
+video.addEventListener('ended', () => {
+  if (playingRange && loopSelected()) {
+    video.currentTime = media.start;
+    video.play().catch(() => {});
+  }
+});
+
+byId('save-frame').addEventListener('click', async () => {
+  const blob = await snapshotFrame();
+  if (!blob) return feedback('trim', 'Poczekaj, aż klatka pojawi się w podglądzie.', true);
+  const name = media.file.name.replace(/\.[^.]+$/, '') || 'klip';
+  saveResult('trim', blob, name + '-klatka.png');
+  feedback('trim', 'Klatka jest gotowa.');
+});
 
 exportButton.addEventListener('click', async () => {
   if (!media.ready || trimController) return;
@@ -319,6 +341,7 @@ exportButton.addEventListener('click', async () => {
   try {
     const blob = await trimVideo(media.file, {
       start: media.start, end: media.end, format, signal: trimController.signal,
+      effects: readEffects(),
       onProgress: (ratio) => {
         if (progress.value === 0) feedback('trim', 'Zapisywanie fragmentu…');
         progress.value = ratio;
@@ -378,14 +401,26 @@ function attachmentName(response, format, id) {
 }
 
 function showMissingBackend() {
-  feedback('youtube', 'Pobieranie na GitHub Pages wymaga serwera Cutroom. ');
-  const link = document.createElement('a');
-  link.href = 'https://github.com/xxopenxx/cutroom-video#uruchomienie';
-  link.textContent = 'Uruchom edytor z serwerem na swoim komputerze';
-  byId('youtube-feedback').append(link, '.');
+  feedback('youtube', 'Uruchom serwer Cutroom na tym komputerze i połącz go z edytorem.');
+  byId('youtube-local').hidden = false;
 }
 
 if (staticOnly) showMissingBackend();
+byId('connect-local-api').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const response = await fetch(new URL('health', localApi), { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!response.ok || !(await response.json())?.ok) throw new Error('Local API is unavailable.');
+    youtubeEndpoint = new URL('youtube', localApi);
+    byId('youtube-local').hidden = true;
+    feedback('youtube', 'Połączono z lokalnym Cutroom. Możesz wkleić link do filmu.');
+  } catch {
+    feedback('youtube', 'Brak połączenia. Sprawdź, czy lokalny Cutroom działa na porcie 3000 i czy przeglądarka zezwala na połączenie.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 youtubeForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -396,7 +431,7 @@ youtubeForm.addEventListener('submit', async (event) => {
     youtubeUrl.focus();
     return;
   }
-  if (staticOnly) return showMissingBackend();
+  if (!youtubeEndpoint) return showMissingBackend();
   const format = youtubeFormat.value;
   youtubeController = new AbortController();
   youtubeDownload.disabled = true;

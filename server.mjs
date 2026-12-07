@@ -44,10 +44,13 @@ function allowOrigin(req, res) {
   // Browser fetch metadata also covers same-origin HTTPS behind a TLS terminator.
   const sameOriginHttps = req.headers['sec-fetch-site'] === 'same-origin' && parsed.protocol === 'https:';
   const scheme = req.socket.encrypted || sameOriginHttps ? 'https:' : 'http:';
-  const ownOrigin = parseOrigin(scheme + '//' + req.headers.host?.toLowerCase());
+  const host = req.headers.host?.toLowerCase();
+  const defaultPort = scheme === 'https:' ? ':443' : ':80';
+  const authority = host?.endsWith(defaultPort) ? host.slice(0, -defaultPort.length) : host;
+  const ownOrigin = parseOrigin(scheme + '//' + authority);
   if (origin !== ownOrigin?.origin && !allowedOrigins.has(origin)) return false;
   res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition, Retry-After');
   return true;
 }
 
@@ -63,22 +66,22 @@ function json(res, status, data) {
 
 async function readJson(req) {
   if (req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
-    throw new YoutubeError(415, 'Send a JSON request body.');
+    throw new YoutubeError(415, 'Wyślij dane w formacie JSON.');
   }
   if (Number(req.headers['content-length']) > BODY_LIMIT) {
-    throw new YoutubeError(413, 'Request body is too large.');
+    throw new YoutubeError(413, 'Treść żądania jest za duża.');
   }
   const chunks = [];
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > BODY_LIMIT) throw new YoutubeError(413, 'Request body is too large.');
+    if (size > BODY_LIMIT) throw new YoutubeError(413, 'Treść żądania jest za duża.');
     chunks.push(chunk);
   }
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
-    throw new YoutubeError(400, 'Malformed JSON request body.');
+    throw new YoutubeError(400, 'Nieprawidłowa treść JSON.');
   }
 }
 
@@ -130,16 +133,16 @@ function parseRange(header, size) {
 async function serveStatic(req, res, rawPath) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
-    throw new YoutubeError(405, 'Method not allowed.');
+    throw new YoutubeError(405, 'Ta metoda HTTP jest niedozwolona.');
   }
   let path;
   try {
     path = decodeURIComponent(rawPath);
   } catch {
-    throw new YoutubeError(400, 'Invalid path.');
+    throw new YoutubeError(400, 'Nieprawidłowa ścieżka.');
   }
   if (!path.startsWith('/') || /[\\:\x00-\x1f\x7f]/u.test(path) || path.split('/').some((part) => part.startsWith('.'))) {
-    throw new YoutubeError(404, 'File not found.');
+    throw new YoutubeError(404, 'Nie znaleziono pliku.');
   }
   if (path.endsWith('/')) path += 'index.html';
   const candidate = resolve(PUBLIC, '.' + path);
@@ -149,11 +152,11 @@ async function serveStatic(req, res, rawPath) {
     const target = await realpath(candidate);
     const inside = relative(root, target);
     if (!inside || inside === '..' || inside.startsWith('..' + sep) || isAbsolute(inside)) {
-      throw new YoutubeError(404, 'File not found.');
+      throw new YoutubeError(404, 'Nie znaleziono pliku.');
     }
     file = await open(target, 'r');
     const details = await file.stat();
-    if (!details.isFile()) throw new YoutubeError(404, 'File not found.');
+    if (!details.isFile()) throw new YoutubeError(404, 'Nie znaleziono pliku.');
     const { size } = details;
 
     const headers = { 'Content-Type': MIME.get(extname(path).toLowerCase()) || 'application/octet-stream', 'Accept-Ranges': 'bytes' };
@@ -170,7 +173,7 @@ async function serveStatic(req, res, rawPath) {
     await pipeline(file.createReadStream(range || {}), res);
   } catch (error) {
     if (['ENOENT', 'ENOTDIR', 'EISDIR', 'EACCES', 'EPERM'].includes(error.code)) {
-      throw new YoutubeError(404, 'File not found.');
+      throw new YoutubeError(404, 'Nie znaleziono pliku.');
     }
     throw error;
   } finally {
@@ -183,18 +186,21 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000, co
   const path = req.url.split('?', 1)[0];
   try {
     if (!path.startsWith('/api/')) return await serveStatic(req, res, path);
-    if (!allowOrigin(req, res)) throw new YoutubeError(403, 'Origin is not allowed.');
+    if (!allowOrigin(req, res)) throw new YoutubeError(403, 'Ta strona nie ma dostępu do API.');
     const method = path === '/api/health' ? 'GET' : path === '/api/youtube' ? 'POST' : null;
-    if (!method) throw new YoutubeError(404, 'API route not found.');
+    if (!method) throw new YoutubeError(404, 'Nie znaleziono adresu API.');
     if (req.method === 'OPTIONS') {
-      res.setHeader('Vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers');
-      if (req.headers['access-control-request-method'] !== method) throw new YoutubeError(405, 'Method not allowed.');
+      res.setHeader('Vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network');
+      if (req.headers['access-control-request-method'] !== method) throw new YoutubeError(405, 'Ta metoda HTTP jest niedozwolona.');
+      if (req.headers['access-control-request-private-network'] === 'true' && allowedOrigins.has(req.headers.origin)) {
+        res.setHeader('Access-Control-Allow-Private-Network', 'true');
+      }
       res.writeHead(204, { 'Access-Control-Allow-Methods': method, 'Access-Control-Allow-Headers': 'Content-Type' });
       return res.end();
     }
     if (req.method !== method) {
       res.setHeader('Allow', method + ', OPTIONS');
-      throw new YoutubeError(405, 'Method not allowed.');
+      throw new YoutubeError(405, 'Ta metoda HTTP jest niedozwolona.');
     }
     if (method === 'GET') return json(res, 200, { ok: true });
     await youtube(req, res);
@@ -202,9 +208,12 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000, co
     if (res.destroyed) return;
     if (res.headersSent) return res.destroy();
     if (!req.complete) res.setHeader('Connection', 'close');
-    if (error instanceof YoutubeError) return json(res, error.status, { error: error.message });
+    if (error instanceof YoutubeError) {
+      if (error.retryAfter !== undefined) res.setHeader('Retry-After', error.retryAfter);
+      return json(res, error.status, { error: error.message });
+    }
     console.error('Unexpected Cutroom request error (%s).', error.code || error.name || 'unknown');
-    json(res, 500, { error: 'The server could not complete this request.' });
+    json(res, 500, { error: 'Serwer nie mógł wykonać żądania. Spróbuj ponownie.' });
   }
 });
 

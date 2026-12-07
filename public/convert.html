@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konwertery — Cutroom</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./tools.css">
+  <script type="module" src="./convert.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="page-width topbar-inner">
+    <a class="wordmark" href="./"><img src="./favicon.svg" class="brand-icon" alt=""> Cutroom<span class="wordmark-dot">.</span></a>
+    <a class="help-link" href="./#narzedzia">Wszystkie narzędzia</a>
+  </div></header>
+  <main class="page-width">
+    <div class="intro"><h1>Konwertery</h1><p>Zmień format wideo, audio lub obrazu w przeglądarce.</p></div>
+    <section class="workspace standalone">
+      <form id="convert-form" class="utility-form">
+        <label>Rodzaj pliku<select id="convert-kind"><option value="video">Wideo</option><option value="audio">Audio</option><option value="image">Obraz</option></select></label>
+        <label>Plik<input type="file" id="convert-file" required accept="video/*,audio/*,.mkv,.avi,.wmv,.mpg,.mpeg,.ts,.flv"></label>
+        <div class="utility-options">
+          <label>Format wyjściowy<select id="convert-format"></select></label>
+          <label id="image-quality-field" hidden>Jakość obrazu (%)<input id="image-quality" type="number" min="1" max="100" value="90"></label>
+          <label id="image-width-field" hidden>Maks. szerokość (px)<input id="image-width" type="number" min="1" max="16384" placeholder="Oryginalna"></label>
+          <button type="submit" class="primary" id="convert-start">Konwertuj</button>
+        </div>
+        <p id="convert-note"></p>
+      </form>
+      <div class="feedback" id="tool-feedback" role="status" hidden></div>
+      <div class="job-actions" id="tool-job" hidden><progress id="tool-progress" max="1" aria-label="Postęp"></progress><button type="button" class="text-button" id="tool-cancel">Anuluj</button></div>
+      <div class="job-actions" id="tool-result" hidden><a class="secondary" id="tool-save">Pobierz plik</a></div>
+    </section>
+  </main>
+</body>
+</html>

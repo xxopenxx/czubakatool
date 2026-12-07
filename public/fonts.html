@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konwerter czcionek — Cutroom</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./tools.css">
+  <script type="module" src="./fonts.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="page-width topbar-inner">
+    <a class="wordmark" href="./"><img src="./favicon.svg" class="brand-icon" alt=""> Cutroom<span class="wordmark-dot">.</span></a>
+    <a class="help-link" href="./#narzedzia">Wszystkie narzędzia</a>
+  </div></header>
+  <main class="page-width">
+    <div class="intro"><h1>Konwerter czcionek</h1><p>Zapisz TTF lub OTF jako WOFF2 albo rozpakuj czcionkę WOFF2.</p></div>
+    <section class="workspace standalone">
+      <form id="font-form" class="utility-form">
+        <label>Plik czcionki<input type="file" id="font-file" accept=".ttf,.otf,.woff2" required></label>
+        <div class="utility-options"><button class="primary" type="submit" id="font-start">Konwertuj czcionkę</button></div>
+        <p id="font-target">Format wyjściowy dobieramy na podstawie pliku.</p>
+      </form>
+      <div id="tool-feedback" class="feedback" role="status" hidden></div>
+      <div class="job-actions" id="tool-result" hidden><a class="secondary" id="tool-save">Pobierz czcionkę</a></div>
+    </section>
+  </main>
+</body>
+</html>

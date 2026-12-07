@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konwerter dokumentów — Cutroom</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./tools.css">
+  <script type="module" src="./documents.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="page-width topbar-inner">
+    <a class="wordmark" href="./"><img src="./favicon.svg" class="brand-icon" alt=""> Cutroom<span class="wordmark-dot">.</span></a>
+    <a class="help-link" href="./#narzedzia">Wszystkie narzędzia</a>
+  </div></header>
+  <main class="page-width">
+    <div class="intro"><h1>Konwerter dokumentów</h1><p>Pracuj z dokumentami DOCX, tekstem oraz danymi CSV, TSV i JSON.</p></div>
+    <section class="workspace standalone">
+      <form id="documents-form" class="utility-form">
+        <label>Konwersja<select id="document-mode">
+          <optgroup label="Dokumenty"><option value="docx-txt">DOCX → TXT</option><option value="txt-docx">TXT → DOCX</option></optgroup>
+          <optgroup label="E-booki"><option value="epub-txt">EPUB → TXT</option><option value="txt-epub">TXT → EPUB</option></optgroup>
+          <optgroup label="Tabele"><option value="xlsx-csv">XLSX → CSV</option><option value="csv-xlsx">CSV → XLSX</option><option value="csv-json">CSV → JSON</option><option value="tsv-json">TSV → JSON</option><option value="json-csv">JSON → CSV</option><option value="json-tsv">JSON → TSV</option></optgroup>
+        </select></label>
+        <label>Plik<input type="file" id="document-file" required accept=".docx"></label>
+        <div class="utility-options"><button type="submit" class="primary" id="document-start">Konwertuj</button></div>
+        <p id="document-note"></p>
+      </form>
+      <div class="feedback" id="tool-feedback" role="status" hidden></div>
+      <div class="job-actions" id="tool-result" hidden><a class="secondary" id="tool-save">Pobierz plik</a></div>
+    </section>
+  </main>
+</body>
+</html>

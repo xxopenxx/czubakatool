@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nagrywanie — Cutroom</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./tools.css">
+  <script type="module" src="./record.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><div class="page-width topbar-inner">
+    <a class="wordmark" href="./"><img src="./favicon.svg" class="brand-icon" alt=""> Cutroom<span class="wordmark-dot">.</span></a>
+    <a class="help-link" href="./#narzedzia">Wszystkie narzędzia</a>
+  </div></header>
+  <main class="page-width">
+    <div class="intro"><h1>Nagrywanie</h1><p>Zapisuj nagrania ekranu, kamery albo mikrofonu.</p></div>
+    <section class="workspace standalone">
+      <form id="record-form" class="utility-form">
+        <div class="utility-options">
+          <label>Źródło nagrania<select id="record-source"><option value="screen">Ekran</option><option value="camera">Kamera</option><option value="microphone">Mikrofon</option></select></label>
+          <label class="check-option" id="record-sound-field"><input type="checkbox" id="record-sound" checked> Nagrywaj dźwięk</label>
+          <button type="submit" class="primary" id="record-start">Rozpocznij nagrywanie</button>
+          <button type="button" class="secondary" id="record-stop" hidden>Zatrzymaj i zapisz</button>
+        </div>
+      </form>
+      <video id="record-preview" class="record-preview" autoplay playsinline muted hidden></video>
+      <div class="feedback" id="tool-feedback" role="status" hidden></div>
+      <div class="job-actions" id="tool-result" hidden><a class="secondary" id="tool-save">Pobierz nagranie</a></div>
+    </section>
+  </main>
+</body>
+</html>

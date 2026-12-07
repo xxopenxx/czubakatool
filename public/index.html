@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f5">
-  <meta name="description" content="Przytnij wideo w przeglądarce lub pobierz materiał z YouTube w Cutroom.">
-  <title>Cutroom — Przycinanie wideo i YouTube</title>
+  <meta name="description" content="Edytuj wideo i audio, konwertuj pliki i pracuj z PDF w Cutroom.">
+  <title>Cutroom — Edytor wideo i konwertery online</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
@@ -27,7 +27,7 @@
       <a class="wordmark" href="./" aria-label="Cutroom, strona główna">
         <span class="brand-icon"><svg class="icon"><use href="#scissors"/></svg></span> Cutroom<span class="wordmark-dot">.</span>
       </a>
-      <a class="help-link" href="#pomoc">Jak to działa <svg class="icon"><use href="#arrow"/></svg></a>
+      <a class="help-link" href="#narzedzia">Wszystkie narzędzia <svg class="icon"><use href="#arrow"/></svg></a>
     </div>
   </header>
 
@@ -59,7 +59,10 @@
 
         <div id="editor" hidden>
           <div class="editor-file"><strong id="file-name"></strong><button type="button" class="text-button" id="change-file">Zmień plik</button></div>
-          <video id="preview" playsinline preload="metadata" aria-label="Podgląd materiału"></video>
+          <div id="video-stage" class="video-stage">
+            <video id="preview" playsinline preload="metadata" aria-label="Podgląd materiału"></video>
+            <canvas id="effects-preview" aria-hidden="true" hidden></canvas>
+          </div>
           <div id="audio-preview" class="audio-preview" hidden>Podgląd audio</div>
           <div class="playback">
             <button type="button" id="play-range" class="secondary play-button" aria-label="Odtwórz fragment"><svg class="icon"><use href="#play"/></svg></button>
@@ -79,8 +82,39 @@
           <div class="editor-controls">
             <label>Początek (s)<input id="start-time" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
             <label>Koniec (s)<input id="end-time" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-            <label>Format<select id="trim-format"><option value="mp4">MP4 · wideo</option><option value="mp3">MP3 · audio</option></select></label>
+            <label>Format<select id="trim-format">
+              <optgroup id="video-exports" label="Wideo"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="mov">MOV</option><option value="gif">GIF</option></optgroup>
+              <optgroup label="Audio"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="m4a">M4A</option><option value="flac">FLAC</option><option value="ogg">OGG</option></optgroup>
+            </select></label>
             <button type="button" class="primary" id="export"><svg class="icon"><use href="#download"/></svg> Zapisz fragment</button>
+          </div>
+          <div class="edit-settings">
+            <details id="video-settings">
+              <summary>Kadr i obraz</summary>
+              <div class="settings-grid">
+                <label>Proporcje kadru<select id="crop-ratio"><option value="original">Oryginalne</option><option value="16:9">16:9 · poziomo</option><option value="9:16">9:16 · pionowo</option><option value="1:1">1:1 · kwadrat</option><option value="4:3">4:3</option><option value="4:5">4:5</option><option value="custom">Własny kadr</option></select></label>
+                <label>Obrót<select id="rotation"><option value="0">0°</option><option value="90">90° w prawo</option><option value="180">180°</option><option value="270">90° w lewo</option></select></label>
+                <label>Wysokość wyjściowa<select id="max-height"><option value="0">Oryginalna</option><option value="1080">Do 1080p</option><option value="720">Do 720p</option><option value="480">Do 480p</option></select></label>
+                <div class="check-set"><label><input type="checkbox" id="flip-x"> Odbij w poziomie</label><label><input type="checkbox" id="flip-y"> Odbij w pionie</label></div>
+              </div>
+              <fieldset id="custom-crop" class="settings-grid" hidden>
+                <legend>Własny kadr w procentach obrazu</legend>
+                <label>Od lewej (%)<input id="crop-x" type="number" min="0" max="95" step="any" value="0"></label>
+                <label>Od góry (%)<input id="crop-y" type="number" min="0" max="95" step="any" value="0"></label>
+                <label>Szerokość (%)<input id="crop-width" type="number" min="5" max="100" step="any" value="100"></label>
+                <label>Wysokość (%)<input id="crop-height" type="number" min="5" max="100" step="any" value="100"></label>
+              </fieldset>
+              <button type="button" class="text-button" id="save-frame">Zapisz klatkę PNG</button>
+            </details>
+            <details id="audio-settings">
+              <summary>Głośność, prędkość i pętla</summary>
+              <div class="settings-grid">
+                <label>Prędkość<select id="speed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+                <label>Głośność (%)<input type="number" id="volume" min="0" max="100" step="any" value="100"></label>
+                <div class="check-set"><label><input type="checkbox" id="mute"> Wycisz</label><label><input type="checkbox" id="loop-range"> Zapętl podgląd</label></div>
+              </div>
+            </details>
+            <button type="button" class="text-button reset-settings" id="reset-effects">Zresetuj ustawienia</button>
           </div>
         </div>
         <div id="trim-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
@@ -102,6 +136,9 @@
           </div>
         </form>
         <div id="youtube-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        <div class="job-actions" id="youtube-local" hidden>
+          <button type="button" class="secondary" id="connect-local-api">Połącz z lokalnym Cutroom</button>
+        </div>
         <div class="job-actions" id="youtube-job" hidden><progress aria-label="Pobieranie filmu"></progress><button type="button" class="text-button" id="cancel-youtube">Anuluj</button></div>
         <div class="job-actions" id="youtube-result" hidden>
           <a class="secondary" id="youtube-save"><svg class="icon"><use href="#download"/></svg> Pobierz ponownie</a>
@@ -112,6 +149,16 @@
     </section>
 
     <div class="workspace-note"><svg class="icon"><use href="#lock"/></svg><span>Przycinanie odbywa się w przeglądarce. Twój plik zostaje na urządzeniu.</span></div>
+
+    <section id="narzedzia" class="help tools-list" aria-labelledby="tools-title">
+      <h2 id="tools-title">Narzędzia Cutroom</h2>
+      <a href="./convert.html"><strong>Konwertery</strong><span>Wideo, audio i obrazy</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="./record.html"><strong>Nagrywanie</strong><span>Ekran, kamera i mikrofon</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="./pdf.html"><strong>Narzędzia PDF</strong><span>Łączenie, podział, obrót i konwersja PDF</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="./files.html"><strong>Archiwa</strong><span>Pakowanie i rozpakowywanie plików</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="./documents.html"><strong>Dokumenty i e-booki</strong><span>DOCX, EPUB, TXT, XLSX, CSV i JSON</span><svg class="icon"><use href="#arrow"/></svg></a>
+      <a href="./fonts.html"><strong>Czcionki</strong><span>TTF i OTF w obie strony z WOFF2</span><svg class="icon"><use href="#arrow"/></svg></a>
+    </section>
 
     <section id="pomoc" class="help" aria-labelledby="help-title">
       <h2 id="help-title">Jak to działa?</h2>
