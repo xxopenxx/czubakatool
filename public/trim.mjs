@@ -387,7 +387,9 @@ async function runExport(blobs, { format, onProgress, signal }, prepare) {
         onProgress?.(progress);
       }
     };
-    const trackError = ({ message }) => { lastError = message; };
+    const trackError = ({ type, message }) => {
+      if (type === 'stderr' && message && message !== 'Aborted()') lastError = message;
+    };
     ffmpeg.on('progress', trackProgress);
     ffmpeg.on('log', trackError);
     try {
