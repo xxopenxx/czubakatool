@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: czubakatool-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: CUTROOM_ALLOWED_ORIGINS
+        value: https://xxopenxx.github.io
+      - key: CUTROOM_MAX_JOBS
+        value: '1'

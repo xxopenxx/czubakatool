@@ -8,7 +8,7 @@ import { parseYoutubeRequest, withYoutubeDownload, YoutubeError } from './lib/yo
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const BODY_LIMIT = 8192;
-const DELIVERY_TIMEOUT = 5 * 60_000;
+const DELIVERY_TIMEOUT = 15 * 60_000;
 const MIME = new Map(Object.entries({
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -190,11 +190,8 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000, co
     const method = path === '/api/health' ? 'GET' : path === '/api/youtube' ? 'POST' : null;
     if (!method) throw new YoutubeError(404, 'Nie znaleziono adresu API.');
     if (req.method === 'OPTIONS') {
-      res.setHeader('Vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network');
+      res.setHeader('Vary', 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers');
       if (req.headers['access-control-request-method'] !== method) throw new YoutubeError(405, 'Ta metoda HTTP jest niedozwolona.');
-      if (req.headers['access-control-request-private-network'] === 'true' && allowedOrigins.has(req.headers.origin)) {
-        res.setHeader('Access-Control-Allow-Private-Network', 'true');
-      }
       res.writeHead(204, { 'Access-Control-Allow-Methods': method, 'Access-Control-Allow-Headers': 'Content-Type' });
       return res.end();
     }

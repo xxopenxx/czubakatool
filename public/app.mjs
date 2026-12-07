@@ -23,10 +23,9 @@ const youtubeUrl = byId('youtube-url');
 const youtubeFormat = byId('youtube-format');
 const youtubeQuality = byId('youtube-quality');
 const youtubeDownload = byId('youtube-download');
-const api = new URL(document.querySelector('meta[name=cutroom-api]')?.content || './api/', location.href);
-const staticOnly = location.hostname.endsWith('.github.io') && api.origin === location.origin;
-const localApi = new URL('http://127.0.0.1:3000/api/');
-let youtubeEndpoint = staticOnly ? null : new URL('youtube', api);
+const apiUrl = document.querySelector('meta[name=cutroom-api]')?.content;
+const youtubeEndpoint = apiUrl || !location.hostname.endsWith('.github.io')
+  ? new URL('youtube', new URL(apiUrl || './api/', location.href)) : null;
 const media = { file: null, url: '', duration: 0, start: 0, end: 0, isAudio: false, ready: false };
 const results = {};
 let downloadedFile;
@@ -400,29 +399,8 @@ function attachmentName(response, format, id) {
   return name?.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'youtube-' + id + '.' + format;
 }
 
-function showMissingBackend() {
-  feedback('youtube', 'Uruchom serwer CzubakaTool na tym komputerze i połącz go z edytorem.');
-  byId('youtube-local').hidden = false;
-}
-
-if (staticOnly) showMissingBackend();
-byId('connect-local-api').addEventListener('click', async (event) => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  try {
-    const response = await fetch(new URL('health', localApi), {
-      cache: 'no-store', signal: AbortSignal.timeout(45000), targetAddressSpace: 'loopback',
-    });
-    if (!response.ok || !(await response.json())?.ok) throw new Error('Local API is unavailable.');
-    youtubeEndpoint = new URL('youtube', localApi);
-    byId('youtube-local').hidden = true;
-    feedback('youtube', 'Połączono z lokalnym CzubakaTool. Możesz wkleić link do filmu.');
-  } catch {
-    feedback('youtube', 'Brak połączenia. Sprawdź, czy lokalny CzubakaTool działa na porcie 3000 i czy przeglądarka zezwala na połączenie.', true);
-  } finally {
-    button.disabled = false;
-  }
-});
+const unavailable = 'Publiczne pobieranie z YouTube jest chwilowo niedostępne.';
+if (!youtubeEndpoint) feedback('youtube', unavailable);
 
 youtubeForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -433,7 +411,7 @@ youtubeForm.addEventListener('submit', async (event) => {
     youtubeUrl.focus();
     return;
   }
-  if (!youtubeEndpoint) return showMissingBackend();
+  if (!youtubeEndpoint) return feedback('youtube', unavailable);
   const format = youtubeFormat.value;
   youtubeController = new AbortController();
   youtubeDownload.disabled = true;
@@ -444,7 +422,6 @@ youtubeForm.addEventListener('submit', async (event) => {
   try {
     const response = await fetch(youtubeEndpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: youtubeController.signal,
-      ...(youtubeEndpoint.origin === localApi.origin && staticOnly ? { targetAddressSpace: 'loopback' } : {}),
       body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=' + id, format, quality: youtubeQuality.value }),
     });
     if (!response.ok || !/^(audio|video)\//i.test(response.headers.get('content-type') || '')) {

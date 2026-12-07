@@ -13,20 +13,11 @@ python -m pip install -U 'yt-dlp[default]'
 node server.mjs
 ```
 
-Otwórz [http://localhost:3000](http://localhost:3000). Serwer na komputerze obsługuje zakładkę YouTube. Trimmer nie wysyła plików do serwera. Możesz pobierać pojedyncze filmy do 20 minut i 150 MB. Używaj linków do materiałów, do których masz uprawnienia. Jakość wideo oznacza maksymalną rozdzielczość źródła w dostępnym formacie MP4.
-
-Żeby użyć pobierania w publicznym interfejsie GitHub Pages i wykonać pobieranie na swoim komputerze, uruchom serwer z dozwolonym adresem strony. W PowerShellu wpisz:
-
-```powershell
-$env:CUTROOM_ALLOWED_ORIGINS = 'https://xxopenxx.github.io'
-node server.mjs
-```
-
-W zakładce YouTube kliknij „Połącz z lokalnym CzubakaTool” i zezwól przeglądarce na połączenie, jeśli o to poprosi. Możesz też otworzyć pełny interfejs bezpośrednio pod adresem lokalnego serwera.
+Do lokalnego testowania otwórz [http://localhost:3000](http://localhost:3000). API obsługuje pojedyncze filmy do 3 godzin i 512 MB. Używaj linków do materiałów, do których masz uprawnienia. Jakość wideo oznacza maksymalną rozdzielczość źródła w dostępnym formacie MP4.
 
 ## Hosting
 
-GitHub Pages publikuje katalog `public/` z workflow `Publish CzubakaTool`. Edytor lokalnych plików działa w tej wersji samodzielnie. Do obsługi YouTube uruchom kontener z repozytorium na hoście z działającym dostępem do YouTube. Kontener może serwować cały CzubakaTool pod jednym adresem.
+GitHub Pages publikuje katalog `public/` z workflow `Publish CzubakaTool`. Publiczne API uruchom z `Dockerfile` na hoście z dostępem do strumieni YouTube. `render.yaml` konfiguruje usługę Docker na bezpłatnym planie Render. Kontener może też serwować cały CzubakaTool pod jednym adresem.
 
 ```sh
 docker build -t czubakatool .
