@@ -14,7 +14,6 @@ WORKDIR /app
 COPY server.mjs ./
 COPY lib ./lib
 COPY public ./public
-COPY scripts/render-yt-probe.mjs ./
 USER node
 EXPOSE 3000
-CMD ["node", "--import", "./render-yt-probe.mjs", "server.mjs"]
+CMD ["node", "server.mjs"]
